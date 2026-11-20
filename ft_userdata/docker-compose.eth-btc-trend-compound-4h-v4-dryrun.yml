@@ -1,7 +1,7 @@
 ---
 services:
   freqtrade-eth-btc-trend-compound-4h-v4-dryrun:
-    image: freqtradeorg/freqtrade:stable
+    image: freqtradeorg/freqtrade:2026.10
     restart: unless-stopped
     container_name: freqtrade_eth_btc_trend_compound_4h_v4_dryrun
     volumes:

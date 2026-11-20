@@ -61,7 +61,8 @@ Ignored by design:
 - `ft_userdata/user_data/docs/MULTI_ASSET_REGIME_TREND_4H_V1_STATUS.md`: multi-asset rotation test and rejection note.
 - `ft_userdata/user_data/tools/moonshot_watchlist_v1.py`: high-risk opportunity radar script.
 - docs/results_summary.md: public summary of verified historical results and caveats.
-- docs/walk_forward_validation.md: walk-forward validation protocol, exact commands, and result table template.
+- [Fixed-window backtest plan](docs/walk_forward_validation.md): checked-in
+  runner, command preview, setup checks, and pending result table.
 
 ## Minimal Workflow
 
@@ -151,5 +152,5 @@ See `docs/results_summary.md` for the current public result summary.
 
 ## Next Steps
 
-- Run the walk-forward commands and fill the public result table.
+- Run the fixed-window backtests and record verified results and data coverage.
 - Publish the first GitHub release only after the public-safe file list is verified.

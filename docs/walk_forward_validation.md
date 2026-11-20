@@ -1,69 +1,41 @@
-# Walk-Forward Validation Plan
+# Fixed-Window Backtest Plan
 
-This document defines the public walk-forward validation protocol for `EthBtcTrendCompound4hV4`.
+This plan reruns the checked-in `EthBtcTrendCompound4hV4` strategy in three
+historical windows. It does not retrain or freeze parameters before an
+unseen test segment, so these runs are not independent out-of-sample
+evidence or proof of future returns.
 
-It does not claim profitability. A window is useful evidence only after the exact command, timerange, output metrics, and failure notes are recorded.
+From the repository root:
 
-## Scope
-
-- Strategy: `EthBtcTrendCompound4hV4`
-- Config: `ft_userdata/user_data/config_eth_btc_trend_compound_4h_v4_dryrun.json`
-- Compose file: `ft_userdata/docker-compose.eth-btc-trend-compound-4h-v4-dryrun.yml`
-- Timeframe: 4h
-- Data location: `ft_userdata/user_data/data/` (ignored by Git)
-- Run directory: `ft_userdata`
-
-Before running these commands, follow the README `Data Download Guide`.
-
-## Window Commands
-
-### Window A: 2020-01-01 to 2021-12-31
-
-```powershell
-cd ft_userdata
-docker compose -f docker-compose.eth-btc-trend-compound-4h-v4-dryrun.yml run --rm freqtrade-eth-btc-trend-compound-4h-v4-dryrun backtesting `
-  --config /freqtrade/user_data/config_eth_btc_trend_compound_4h_v4_dryrun.json `
-  --strategy EthBtcTrendCompound4hV4 `
-  --timerange 20200101-20211231 `
-  --enable-protections
+```bash
+python ft_userdata/user_data/tools/run_walkforward_validation.py
+python ft_userdata/user_data/tools/run_walkforward_validation.py --check
 ```
 
-### Window B: 2022-01-01 to 2023-12-31
+The first command only prints the plan. The second also checks the
+checked-in Docker Compose service and does not start any container. The
+runner selects the checked-in 4h dry-run config and the versioned 2026.10
+Freqtrade image. This replaces the earlier wrapper for unshipped 5m models.
 
-```powershell
-cd ft_userdata
-docker compose -f docker-compose.eth-btc-trend-compound-4h-v4-dryrun.yml run --rm freqtrade-eth-btc-trend-compound-4h-v4-dryrun backtesting `
-  --config /freqtrade/user_data/config_eth_btc_trend_compound_4h_v4_dryrun.json `
-  --strategy EthBtcTrendCompound4hV4 `
-  --timerange 20220101-20231231 `
-  --enable-protections
+To run historical backtests, first follow the README data-download guide.
+Then start one explicit window:
+
+```bash
+python ft_userdata/user_data/tools/run_walkforward_validation.py --window A --run
 ```
 
-### Window C: 2024-01-01 to 2026-05-01
+Substitute `B`, `C` or `all` as needed. Inspect the effective start/end
+dates, including startup-candle history and any data gaps, rather than
+assuming the requested span matches coverage.
 
-```powershell
-cd ft_userdata
-docker compose -f docker-compose.eth-btc-trend-compound-4h-v4-dryrun.yml run --rm freqtrade-eth-btc-trend-compound-4h-v4-dryrun backtesting `
-  --config /freqtrade/user_data/config_eth_btc_trend_compound_4h_v4_dryrun.json `
-  --strategy EthBtcTrendCompound4hV4 `
-  --timerange 20240101-20260501 `
-  --enable-protections
-```
+| Window | Requested range (exclusive end) | Return | Drawdown | Trades | Profit factor |
+| --- | --- | --- | --- | --- | --- |
+| A | 20200101-20220101 | pending | pending | pending | pending |
+| B | 20220101-20240101 | pending | pending | pending | pending |
+| C | 20240101-20260501 | pending | pending | pending | pending |
 
-## Result Table Template
-
-Fill this table only after the commands have been run from a clean public commit.
-
-| Window | Timerange | Total return | Max drawdown | Trades | Profit factor | Notes |
-| --- | --- | ---: | ---: | ---: | ---: | --- |
-| A | 20200101-20211231 | pending | pending | pending | pending | Run not yet recorded in public repo. |
-| B | 20220101-20231231 | pending | pending | pending | pending | Run not yet recorded in public repo. |
-| C | 20240101-20260501 | pending | pending | pending | pending | Run not yet recorded in public repo. |
-
-## Acceptance Rules
-
-- Record the repository commit SHA before running commands.
-- Record exact timerange and config path for each run.
-- Record total return, maximum drawdown, trade count, profit factor, and notable failure modes.
-- Do not publish raw data, logs, SQLite files, or zipped backtest artifacts.
-- Do not describe any window as proof of future returns.
+Record the public commit SHA, engine version, exact command, data coverage,
+measured outputs and failure notes before replacing any pending field. Do
+not publish raw data, logs, SQLite files, or backtest ZIPs. The automated
+checks validate syntax, the command plan and Compose configuration, not
+historical strategy performance.

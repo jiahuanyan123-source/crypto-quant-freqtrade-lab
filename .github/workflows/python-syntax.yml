@@ -39,3 +39,8 @@ jobs:
               raise SystemExit(1)
 
           print(f"Compiled {len(files)} Python files.")
+
+      - name: Verify checked-in backtest plan without trading or market data
+        run: |
+          python -m unittest discover -s tests
+          python ft_userdata/user_data/tools/run_walkforward_validation.py --check
