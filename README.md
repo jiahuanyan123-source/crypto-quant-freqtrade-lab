@@ -70,29 +70,54 @@ Install and run Freqtrade using the official Freqtrade Docker workflow. Market d
 
 ## Data Download Guide
 
-Market data is not committed. To reproduce the promoted V4 backtest window, download data into the local Freqtrade user data directory first:
+Market data is not committed. ETH is the only traded pair in this experiment;
+BTC is a required informative series, not a second traded pair. The strategy
+uses 600 startup candles at 4h (100 days). Freqtrade's
+[data downloader](https://www.freqtrade.io/en/stable/data-download/) does not
+infer this startup period from the strategy. From the repository root,
+preview the command for all windows or add `--window A`, `B` or `C`:
 
 ```powershell
-cd ft_userdata
-docker compose -f docker-compose.eth-btc-trend-compound-4h-v4-dryrun.yml run --rm freqtrade-eth-btc-trend-compound-4h-v4-dryrun download-data `
-  --config /freqtrade/user_data/config_eth_btc_trend_compound_4h_v4_dryrun.json `
-  --timeframes 4h `
-  --timerange 20200101-20260501
+python ft_userdata/user_data/tools/run_walkforward_validation.py --download-plan
 ```
 
-For a shorter smoke test before a full historical run, use a narrower timerange:
+This prints only. Run the printed command from `ft_userdata` to fetch public
+data. For a fresh download covering all three windows:
 
 ```powershell
 cd ft_userdata
 docker compose -f docker-compose.eth-btc-trend-compound-4h-v4-dryrun.yml run --rm freqtrade-eth-btc-trend-compound-4h-v4-dryrun download-data `
   --config /freqtrade/user_data/config_eth_btc_trend_compound_4h_v4_dryrun.json `
+  --pairs ETH/USDT:USDT BTC/USDT:USDT `
   --timeframes 4h `
-  --timerange 20240101-20240501
+  --timerange 20190923-20260501
+```
+
+For a shorter data check (January through April 2024 plus startup), also from the repository root:
+
+```powershell
+cd ft_userdata
+docker compose -f docker-compose.eth-btc-trend-compound-4h-v4-dryrun.yml run --rm freqtrade-eth-btc-trend-compound-4h-v4-dryrun download-data `
+  --config /freqtrade/user_data/config_eth_btc_trend_compound_4h_v4_dryrun.json `
+  --pairs ETH/USDT:USDT BTC/USDT:USDT `
+  --timeframes 4h `
+  --timerange 20230923-20240501
 ```
 
 The config controls the exchange, pairlist, futures/spot mode, and other run settings. Downloaded data should stay under `ft_userdata/user_data/data/`, which is intentionally ignored by Git.
 
-Start the V4 dry-run stack:
+The requested dates do not prove availability. Check actual coverage of
+both futures series, funding and mark data. Existing partial files may need
+an earlier download with `--prepend`. Do not report a truncated run as a
+complete window. The short check alone cannot validate window C.
+
+Both public configurations now default to simulation with blank exchange
+credentials, no API server and no published ports. The historical
+`live.template` is stopped by default and is not part of the test workflow.
+Existing private copies are not changed. There is no need to bring up a
+service for historical backtests.
+
+Optional dry-run stack (from the repository root):
 
 ```powershell
 cd ft_userdata

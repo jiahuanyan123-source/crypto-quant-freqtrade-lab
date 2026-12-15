@@ -10,10 +10,15 @@ From the repository root:
 ```bash
 python ft_userdata/user_data/tools/run_walkforward_validation.py
 python ft_userdata/user_data/tools/run_walkforward_validation.py --check
+python ft_userdata/user_data/tools/run_walkforward_validation.py --download-plan
 ```
 
-The first command only prints the plan. The second also checks the
-checked-in Docker Compose service and does not start any container. The
+The first command only prints the plan. The second checks the resolved
+service, image, bind mount and configuration without starting a container.
+The third prints a download command for both ETH and the BTC reference
+series, including 100 days of warmup before the first requested window.
+Execute that command inside `ft_userdata`, not at the repository root.
+None of these checks verifies that the market history is available. The
 runner selects the checked-in 4h dry-run config and the versioned 2026.10
 Freqtrade image. This replaces the earlier wrapper for unshipped 5m models.
 

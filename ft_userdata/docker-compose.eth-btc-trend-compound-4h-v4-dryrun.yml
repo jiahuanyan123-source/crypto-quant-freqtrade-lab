@@ -6,8 +6,6 @@ services:
     container_name: freqtrade_eth_btc_trend_compound_4h_v4_dryrun
     volumes:
       - "./user_data:/freqtrade/user_data"
-    ports:
-      - "127.0.0.1:8110:8080"
     command: >
       trade
       --logfile /freqtrade/user_data/logs/freqtrade_eth_btc_trend_compound_4h_v4_dryrun.log
